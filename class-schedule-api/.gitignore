@@ -11,3 +11,4 @@ class schedule-api/.vercel/
 class-schedule-frontend/node_modules/
 class-schedule-frontend/.env
 class-schedule-frontend/.vercel/
+.vercel

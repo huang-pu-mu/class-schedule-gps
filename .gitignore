@@ -4,9 +4,9 @@
 .vscode/
 .DS_Store
 
-class schedule-api/node_modules/
-class schedule-api/.env
-class schedule-api/.vercel/
+class-schedule-api/node_modules/
+class-schedule-api/.env
+class-schedule-api/.vercel/
 
 class-schedule-frontend/node_modules/
 class-schedule-frontend/.env
