@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>班表 APP</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app">
+
+    <h1>班表 APP-GPS</h1>
+
+    <div class="toolbar">
+      <div class="field">
+        <label>日期</label>
+        <input type="date" id="datePicker">
+      </div>
+
+      <div class="field">
+        <label>群組</label>
+        <select id="groupSelect">
+          <option value="">載入中...</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="currentDateBox" class="current-date hidden">
+      目前日期：<span id="currentDateText"></span>
+    </div>
+
+    <div id="summary" class="summary hidden">
+      <div class="summary-card">
+        <div class="number" id="scheduledCount">0</div>
+        <div class="label">今日上班人數</div>
+      </div>
+
+      <div class="summary-card">
+        <div class="number" id="actualWorkCount">0</div>
+        <div class="label">已有打卡資料</div>
+      </div>
+
+      <div class="summary-card leave">
+        <div class="number" id="leaveCount">0</div>
+        <div class="label">請假 / 部分請假</div>
+      </div>
+
+      <div class="summary-card abnormal">
+        <div class="number" id="missingCardCount">0</div>
+        <div class="label">無打卡資料</div>
+      </div>
+    </div>
+
+    <div id="employeeList"></div>
+
+  </div>
+
+  <script src="app.js"></script>
+  
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js")
+      .then(() => console.log("SW 已註冊"))
+      .catch(err => console.error("SW 註冊失敗", err));
+  });
+}
+</script>
+</body>
+</html>

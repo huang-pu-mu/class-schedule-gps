@@ -1,0 +1,357 @@
+function doGet(e) {
+  const action = e.parameter.action;
+
+  if (action === "groups") {
+    return getGroups();
+  }
+
+  if (action === "members") {
+    return getMembers();
+  }
+
+  if (action === "allGroups") {
+    return getAllGroups();
+  }
+
+  if (action === "allMembers") {
+    return getAllMembers();
+  }
+
+  return jsonOutput({
+    success: false,
+    message: "未知 action"
+  });
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  const action = body.action;
+
+  if (action === "createGroup") {
+    return createGroup(body);
+  }
+
+  if (action === "addMember") {
+    return addMember(body);
+  }
+
+  if (action === "updateMember") {
+    return updateMember(body);
+  }
+
+  if (action === "disableMember") {
+    return setMemberEnabled(body, false);
+  }
+
+  if (action === "enableMember") {
+    return setMemberEnabled(body, true);
+  }
+
+  if (action === "disableGroup") {
+    return setGroupEnabled(body, false);
+  }
+
+  if (action === "enableGroup") {
+    return setGroupEnabled(body, true);
+  }
+
+  if (action === "updateGroup") {
+    return updateGroup(body);
+  }
+
+  return jsonOutput({
+    success: false,
+    message: "未知 action"
+  });
+}
+
+// 取得啟用群組
+function getGroups() {
+  const sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName("groups");
+
+  const data = sheet.getDataRange().getValues();
+  const result = [];
+
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][2] === true) {
+      result.push({
+        group_id: data[i][0],
+        group_name: data[i][1],
+        enabled: data[i][2],
+        sort_order: data[i][3]
+      });
+    }
+  }
+
+  return jsonOutput(result);
+}
+
+// 取得啟用成員
+function getMembers() {
+  const sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName("group_members");
+
+  const data = sheet.getDataRange().getValues();
+  const result = [];
+
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][5] === true) {
+      result.push({
+        group_id: data[i][0],
+        emp_no: data[i][1],
+        emp_id: data[i][2],
+        name: data[i][3],
+        title: data[i][4],
+        enabled: data[i][5],
+        sort_order: data[i][6]
+      });
+    }
+  }
+
+  return jsonOutput(result);
+}
+
+// 取得全部群組，包含停用
+function getAllGroups() {
+  const sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName("groups");
+
+  const data = sheet.getDataRange().getValues();
+  const result = [];
+
+  for (let i = 1; i < data.length; i++) {
+    result.push({
+      group_id: data[i][0],
+      group_name: data[i][1],
+      enabled: data[i][2],
+      sort_order: data[i][3]
+    });
+  }
+
+  return jsonOutput(result);
+}
+
+// 取得全部成員，包含停用
+function getAllMembers() {
+  const sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName("group_members");
+
+  const data = sheet.getDataRange().getValues();
+  const result = [];
+
+  for (let i = 1; i < data.length; i++) {
+    result.push({
+      group_id: data[i][0],
+      emp_no: data[i][1],
+      emp_id: data[i][2],
+      name: data[i][3],
+      title: data[i][4],
+      enabled: data[i][5],
+      sort_order: data[i][6]
+    });
+  }
+
+  return jsonOutput(result);
+}
+
+// 新增群組，會檢查代號是否已存在
+function createGroup(body) {
+  const sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName("groups");
+
+  const data = sheet.getDataRange().getValues();
+  const newGroupId = String(body.group_id).trim();
+
+  if (!newGroupId || !body.group_name) {
+    return jsonOutput({
+      success: false,
+      message: "群組代號與群組名稱不可空白"
+    });
+  }
+
+  for (let i = 1; i < data.length; i++) {
+    const oldGroupId = String(data[i][0]).trim();
+
+    if (oldGroupId === newGroupId) {
+      return jsonOutput({
+        success: false,
+        message: "群組代號已存在，包含已停用群組也不能重複使用"
+      });
+    }
+  }
+
+  sheet.appendRow([
+    newGroupId,
+    body.group_name,
+    true,
+    body.sort_order || 99
+  ]);
+
+  return jsonOutput({
+    success: true,
+    message: "群組新增成功"
+  });
+}
+
+// 新增群組成員
+function addMember(body) {
+  const sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName("group_members");
+
+  sheet.appendRow([
+    body.group_id,
+    body.emp_no,
+    body.emp_id,
+    body.name,
+    body.title,
+    true,
+    body.sort_order || 99
+  ]);
+
+  return jsonOutput({
+    success: true,
+    message: "成員新增成功"
+  });
+}
+
+// 修改群組名稱與排序，不修改 group_id
+function updateGroup(body) {
+  const sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName("groups");
+
+  const data = sheet.getDataRange().getValues();
+  const groupId = String(body.group_id).trim();
+
+  if (!groupId || !body.group_name) {
+    return jsonOutput({
+      success: false,
+      message: "群組代號與群組名稱不可空白"
+    });
+  }
+
+  for (let i = 1; i < data.length; i++) {
+    const rowGroupId = String(data[i][0]).trim();
+
+    if (rowGroupId === groupId) {
+      sheet.getRange(i + 1, 2).setValue(body.group_name);
+      sheet.getRange(i + 1, 4).setValue(body.sort_order || 99);
+
+      return jsonOutput({
+        success: true,
+        message: "群組修改成功"
+      });
+    }
+  }
+
+  return jsonOutput({
+    success: false,
+    message: "找不到要修改的群組"
+  });
+}
+
+// 修改群組成員
+function updateMember(body) {
+  const sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName("group_members");
+
+  const data = sheet.getDataRange().getValues();
+
+  const groupId = String(body.group_id).trim();
+  const empNo = String(body.emp_no).trim();
+
+  for (let i = 1; i < data.length; i++) {
+    const rowGroupId = String(data[i][0]).trim();
+    const rowEmpNo = String(data[i][1]).trim();
+
+    if (rowGroupId === groupId && rowEmpNo === empNo) {
+      sheet.getRange(i + 1, 4).setValue(body.name);
+      sheet.getRange(i + 1, 5).setValue(body.title);
+      sheet.getRange(i + 1, 7).setValue(body.sort_order || 99);
+
+      return jsonOutput({
+        success: true,
+        message: "成員修改成功"
+      });
+    }
+  }
+
+  return jsonOutput({
+    success: false,
+    message: "找不到要修改的成員"
+  });
+}
+
+// 啟用／停用群組
+function setGroupEnabled(body, enabledValue) {
+  const sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName("groups");
+
+  const data = sheet.getDataRange().getValues();
+  const groupId = String(body.group_id).trim();
+
+  for (let i = 1; i < data.length; i++) {
+    const rowGroupId = String(data[i][0]).trim();
+
+    if (rowGroupId === groupId) {
+      sheet.getRange(i + 1, 3).setValue(enabledValue);
+
+      return jsonOutput({
+        success: true,
+        message: enabledValue ? "群組已啟用" : "群組已停用"
+      });
+    }
+  }
+
+  return jsonOutput({
+    success: false,
+    message: "找不到群組"
+  });
+}
+
+// 啟用／停用成員
+function setMemberEnabled(body, enabledValue) {
+  const sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName("group_members");
+
+  const data = sheet.getDataRange().getValues();
+
+  const groupId = String(body.group_id).trim();
+  const empNo = String(body.emp_no).trim();
+
+  for (let i = 1; i < data.length; i++) {
+    const rowGroupId = String(data[i][0]).trim();
+    const rowEmpNo = String(data[i][1]).trim();
+
+    if (rowGroupId === groupId && rowEmpNo === empNo) {
+      sheet.getRange(i + 1, 6).setValue(enabledValue);
+
+      return jsonOutput({
+        success: true,
+        message: enabledValue ? "成員已啟用" : "成員已停用"
+      });
+    }
+  }
+
+  return jsonOutput({
+    success: false,
+    message: "找不到成員"
+  });
+}
+
+// 統一輸出 JSON
+function jsonOutput(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
