@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:3000";
+const API_BASE_URL = "https://class-schedule-gps-api.vercel.app";
 
 document.addEventListener("DOMContentLoaded", async () => {
   const today = new Date();

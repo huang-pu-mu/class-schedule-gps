@@ -1,4 +1,4 @@
-const API_BASE_URL = "https://class-schedule-api.vercel.app";;
+const API_BASE_URL = "https://class-schedule-gps-api.vercel.app";
 
 let allGroupsCache = [];
 
@@ -7,19 +7,37 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   await loadGroupsToAllSelects();
 
-  document.getElementById("loadOverviewBtn").addEventListener("click", loadOverview);
-  document.getElementById("clearCacheBtn").addEventListener("click", clearMembersCache);
-  document.getElementById("createGroupBtn").addEventListener("click", createGroup);
-  document.getElementById("searchEmpBtn").addEventListener("click", searchEmployee);
+  document
+    .getElementById("loadOverviewBtn")
+    .addEventListener("click", loadOverview);
+  document
+    .getElementById("clearCacheBtn")
+    .addEventListener("click", clearMembersCache);
+  document
+    .getElementById("createGroupBtn")
+    .addEventListener("click", createGroup);
+  document
+    .getElementById("searchEmpBtn")
+    .addEventListener("click", searchEmployee);
   document.getElementById("addMemberBtn").addEventListener("click", addMember);
 
-  document.getElementById("loadEditGroupBtn").addEventListener("click", loadEditGroupInfo);
-  document.getElementById("updateGroupBtn").addEventListener("click", updateGroup);
+  document
+    .getElementById("loadEditGroupBtn")
+    .addEventListener("click", loadEditGroupInfo);
+  document
+    .getElementById("updateGroupBtn")
+    .addEventListener("click", updateGroup);
 
-  document.getElementById("loadEditMembersBtn").addEventListener("click", loadEditMembers);
+  document
+    .getElementById("loadEditMembersBtn")
+    .addEventListener("click", loadEditMembers);
 
-  document.getElementById("disableGroupBtn").addEventListener("click", disableGroup);
-  document.getElementById("loadDisableMembersBtn").addEventListener("click", loadDisableMembers);
+  document
+    .getElementById("disableGroupBtn")
+    .addEventListener("click", disableGroup);
+  document
+    .getElementById("loadDisableMembersBtn")
+    .addEventListener("click", loadDisableMembers);
 });
 
 function setupTabs() {
@@ -69,7 +87,7 @@ async function loadGroupsToAllSelects() {
     document.getElementById("editGroupInfoSelect"),
     document.getElementById("editGroupSelect"),
     document.getElementById("disableGroupSelect"),
-    document.getElementById("disableMemberGroupSelect")
+    document.getElementById("disableMemberGroupSelect"),
   ];
 
   selects.forEach((select) => {
@@ -111,7 +129,9 @@ async function loadOverview() {
     const groups = safeArray(groupsResult.data);
     const members = safeArray(membersResult.data);
 
-    groups.sort((a, b) => Number(a.sort_order || 99) - Number(b.sort_order || 99));
+    groups.sort(
+      (a, b) => Number(a.sort_order || 99) - Number(b.sort_order || 99),
+    );
 
     box.innerHTML = "";
 
@@ -123,14 +143,18 @@ async function loadOverview() {
     groups.forEach((group) => {
       const groupMembers = members
         .filter((member) => member.group_id === group.group_id)
-        .sort((a, b) => Number(a.sort_order || 99) - Number(b.sort_order || 99));
+        .sort(
+          (a, b) => Number(a.sort_order || 99) - Number(b.sort_order || 99),
+        );
 
-      const groupStatusClass = group.enabled ? "status-enabled" : "status-disabled";
+      const groupStatusClass = group.enabled
+        ? "status-enabled"
+        : "status-disabled";
       const groupCardClass = group.enabled ? "" : "disabled";
       const groupStatusText = group.enabled ? "啟用" : "停用";
       const groupActionButton = group.enabled
-  ? ``
-  : `<button class="small-btn success-btn" onclick="enableGroup('${group.group_id}')">啟用群組</button>`;
+        ? ``
+        : `<button class="small-btn success-btn" onclick="enableGroup('${group.group_id}')">啟用群組</button>`;
 
       let membersHtml = "";
 
@@ -138,12 +162,14 @@ async function loadOverview() {
         membersHtml = `<div class="member-info">此群組目前沒有成員</div>`;
       } else {
         groupMembers.forEach((member) => {
-          const memberStatusClass = member.enabled ? "status-enabled" : "status-disabled";
+          const memberStatusClass = member.enabled
+            ? "status-enabled"
+            : "status-disabled";
           const memberCardClass = member.enabled ? "" : "disabled";
           const memberStatusText = member.enabled ? "啟用" : "停用";
           const memberActionButton = member.enabled
-  ? ``
-  : `<button class="small-btn success-btn" onclick="enableMember('${member.group_id}', '${member.emp_no}')">啟用成員</button>`;
+            ? ``
+            : `<button class="small-btn success-btn" onclick="enableMember('${member.group_id}', '${member.emp_no}')">啟用成員</button>`;
 
           membersHtml += `
             <div class="member-card ${memberCardClass}">
@@ -209,13 +235,13 @@ async function createGroup() {
     const response = await fetch(`${API_BASE_URL}/admin/groups`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         group_id: groupId,
         group_name: groupName,
-        sort_order: Number(sortOrder)
-      })
+        sort_order: Number(sortOrder),
+      }),
     });
 
     const result = await response.json();
@@ -302,7 +328,7 @@ async function addMember() {
     const response = await fetch(`${API_BASE_URL}/admin/members`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         group_id: groupId,
@@ -310,8 +336,8 @@ async function addMember() {
         emp_id: empId,
         name,
         title,
-        sort_order: Number(sortOrder)
-      })
+        sort_order: Number(sortOrder),
+      }),
     });
 
     const result = await response.json();
@@ -325,7 +351,8 @@ async function addMember() {
       document.getElementById("nameInput").value = "";
       document.getElementById("titleInput").value = "";
       document.getElementById("memberSortInput").value = "99";
-      document.getElementById("empSearchResult").className = "result-box hidden";
+      document.getElementById("empSearchResult").className =
+        "result-box hidden";
       document.getElementById("empSearchResult").innerHTML = "";
     } else {
       message.textContent = result.message || "成員新增失敗";
@@ -399,13 +426,13 @@ async function updateGroup() {
     const response = await fetch(`${API_BASE_URL}/admin/groups`, {
       method: "PUT",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         group_id: groupId,
         group_name: groupName,
-        sort_order: Number(sortOrder)
-      })
+        sort_order: Number(sortOrder),
+      }),
     });
 
     const result = await response.json();
@@ -496,15 +523,15 @@ async function updateMember(groupId, empNo) {
   const response = await fetch(`${API_BASE_URL}/admin/members`, {
     method: "PUT",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       group_id: groupId,
       emp_no: empNo,
       name,
       title,
-      sort_order: Number(sortOrder)
-    })
+      sort_order: Number(sortOrder),
+    }),
   });
 
   const result = await response.json();
@@ -533,7 +560,9 @@ async function disableGroup() {
   setButtonLoading(button, true, "停用中...");
 
   try {
-    const result = await patchJson("/admin/groups/disable", { group_id: groupId });
+    const result = await patchJson("/admin/groups/disable", {
+      group_id: groupId,
+    });
 
     if (result.success) {
       message.textContent = result.message || "群組已停用";
@@ -602,7 +631,7 @@ async function disableMember(groupId, empNo) {
 
   const result = await patchJson("/admin/members/disable", {
     group_id: groupId,
-    emp_no: empNo
+    emp_no: empNo,
   });
 
   if (result.success) {
@@ -617,7 +646,7 @@ async function enableGroup(groupId) {
   if (!confirm(`確定要啟用群組 ${groupId} 嗎？`)) return;
 
   const result = await patchJson("/admin/groups/enable", {
-    group_id: groupId
+    group_id: groupId,
   });
 
   if (result.success) {
@@ -634,7 +663,7 @@ async function enableMember(groupId, empNo) {
 
   const result = await patchJson("/admin/members/enable", {
     group_id: groupId,
-    emp_no: empNo
+    emp_no: empNo,
   });
 
   if (result.success) {
@@ -649,7 +678,7 @@ async function disableGroupFromOverview(groupId) {
   if (!confirm(`確定要停用群組 ${groupId} 嗎？`)) return;
 
   const result = await patchJson("/admin/groups/disable", {
-    group_id: groupId
+    group_id: groupId,
   });
 
   if (result.success) {
@@ -666,7 +695,7 @@ async function disableMemberFromOverview(groupId, empNo) {
 
   const result = await patchJson("/admin/members/disable", {
     group_id: groupId,
-    emp_no: empNo
+    emp_no: empNo,
   });
 
   if (result.success) {
@@ -681,9 +710,9 @@ async function patchJson(path, body) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method: "PATCH",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
   });
 
   return await response.json();
@@ -695,9 +724,7 @@ async function clearMembersCache() {
   }
 
   try {
-    const response = await fetch(
-      `${API_BASE_URL}/admin/clear-cache`
-    );
+    const response = await fetch(`${API_BASE_URL}/admin/clear-cache`);
 
     const result = await response.json();
 
